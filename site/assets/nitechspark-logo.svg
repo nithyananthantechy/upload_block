@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 100" width="420" height="100" role="img" aria-label="NitechSpark — Upload Block">
+  <defs>
+    <linearGradient id="tile" x1="42" y1="22" x2="42" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a2331"/>
+      <stop offset="1" stop-color="#0c1119"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="20" y1="26" x2="80" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc08a"/>
+      <stop offset="0.55" stop-color="#ff8a4c"/>
+      <stop offset="1" stop-color="#ff5f35"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffc08a"/>
+      <stop offset="1" stop-color="#ff5f35"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="14" y="22" width="56" height="56" rx="16" fill="url(#tile)" stroke="#2b3648" stroke-width="1.2"/>
+
+  <g transform="translate(14 22) scale(1.16667)">
+    <path d="M24 6c1.2 9.2 8.8 16.8 18 18-9.2 1.2-16.8 8.8-18 18-1.2-9.2-8.8-16.8-18-18 9.2-1.2 16.8-8.8 18-18Z" fill="url(#spark)"/>
+    <path d="M37.5 5.5c.5 2.7 2.3 4.5 5 5-2.7.5-4.5 2.3-5 5-.5-2.7-2.3-4.5-5-5 2.7-.5 4.5-2.3 5-5Z" fill="#3ddc97" stroke="#0c1119" stroke-width="1.2"/>
+  </g>
+
+  <text x="88" y="60" font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif" font-size="40" font-weight="700" letter-spacing="-1.2">
+    <tspan fill="#e8edf6">Nitech</tspan><tspan fill="url(#word)">Spark</tspan>
+  </text>
+  <text x="90" y="82" font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" letter-spacing="4.2" fill="#94a3b8">UPLOAD BLOCK · WINDOWS</text>
+</svg>

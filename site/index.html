@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>No-Upload Lockdown — Windows Deployment Kit</title>
+<title>NitechSpark — Upload Block | Windows Endpoint Lockdown</title>
+<meta name="description" content="NitechSpark Upload Block: stop file uploads on Windows domain PCs while keeping the company mailbox. Download the deployment kit, preview it, test on a VM.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" type="image/svg+xml" href="assets/nitechspark-mark.svg">
+<meta property="og:title" content="NitechSpark — Upload Block">
+<meta property="og:description" content="Endpoint lockdown for Windows: no file pickers, no cloud drives, no USB. Company mailbox stays open.">
+<meta property="og:type" content="website">
 <style>
   :root {
     --bg: #0a0d12;
@@ -79,19 +85,31 @@
 
   .brand svg { flex: none; }
 
+  .brand-mark { flex: none; display: block; }
+
   .brand-name {
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    font-size: 15px;
+    display: block;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    font-size: 16.5px;
+    line-height: 1.15;
+  }
+
+  .brand-name .brand-spark {
+    background: linear-gradient(92deg, #ffc08a, #ff5f35);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .brand-sub {
     display: block;
-    font-size: 11px;
+    font-size: 9.5px;
     color: var(--muted);
-    font-weight: 500;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    margin-top: 2px;
   }
 
   .nav-links {
@@ -566,6 +584,23 @@
 
   footer .mono { font-family: var(--mono); font-size: 11px; }
 
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .footer-brand strong { color: var(--text); font-weight: 650; }
+
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; padding-top: 56px; gap: 36px; }
     .cards { grid-template-columns: 1fr 1fr; }
@@ -583,20 +618,32 @@
 <body>
 <div class="grid-bg" aria-hidden="true"></div>
 
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="ns-tile" x1="24" y1="1" x2="24" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a2331"/>
+      <stop offset="1" stop-color="#0c1119"/>
+    </linearGradient>
+    <linearGradient id="ns-spark" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc08a"/>
+      <stop offset="0.55" stop-color="#ff8a4c"/>
+      <stop offset="1" stop-color="#ff5f35"/>
+    </linearGradient>
+    <symbol id="ns-mark" viewBox="0 0 48 48">
+      <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#ns-tile)" stroke="#2b3648" stroke-width="1"/>
+      <path d="M24 6c1.2 9.2 8.8 16.8 18 18-9.2 1.2-16.8 8.8-18 18-1.2-9.2-8.8-16.8-18-18 9.2-1.2 16.8-8.8 18-18Z" fill="url(#ns-spark)"/>
+      <path d="M37.5 5.5c.5 2.7 2.3 4.5 5 5-2.7.5-4.5 2.3-5 5-.5-2.7-2.3-4.5-5-5 2.7-.5 4.5-2.3 5-5Z" fill="#3ddc97" stroke="#0c1119" stroke-width="1.2"/>
+    </symbol>
+  </defs>
+</svg>
+
 <header class="site">
   <div class="wrap nav">
     <a class="brand" href="#top">
-      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-        <rect x="1" y="1" width="28" height="28" rx="8" fill="#151c28" stroke="#2f3c52"/>
-        <path d="M15 8v9" stroke="#ff7a45" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M11.5 10.5 15 7l3.5 3.5" stroke="#ff7a45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M9 20h12" stroke="#ff7a45" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="22.5" cy="22.5" r="5.5" fill="#0a0d12" stroke="#3ddc97" stroke-width="1.6"/>
-        <path d="m20.6 20.6 3.8 3.8" stroke="#3ddc97" stroke-width="1.5" stroke-linecap="round"/>
-      </svg>
+      <svg class="brand-mark" width="34" height="34" aria-hidden="true"><use href="#ns-mark"/></svg>
       <span>
-        <span class="brand-name">No-Upload Lockdown</span>
-        <span class="brand-sub">Windows · Active Directory</span>
+        <span class="brand-name">Nitech<span class="brand-spark">Spark</span></span>
+        <span class="brand-sub">Upload Block · Windows endpoints</span>
       </span>
     </a>
     <nav class="nav-links" aria-label="Sections">
@@ -612,7 +659,7 @@
   <div class="wrap">
     <section class="hero">
       <div>
-        <span class="eyebrow"><span class="dot"></span>Deployment kit · v1.0.0</span>
+        <span class="eyebrow"><span class="dot"></span>NitechSpark · Upload Block · v1.0.0</span>
         <h1>Block every upload<br><span class="thin">except the company mailbox.</span></h1>
         <p class="lede">
           Endpoint policies for domain-joined Windows PCs: no file pickers, no drag-and-drop,
@@ -909,8 +956,11 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
 </main>
 
 <footer>
-  <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;width:100%">
-    <span>No-Upload Lockdown · built for AD-joined Windows 10/11</span>
+  <div class="wrap footer-inner">
+    <span class="footer-brand">
+      <svg width="18" height="18" aria-hidden="true"><use href="#ns-mark"/></svg>
+      <span><strong>NitechSpark</strong> · Upload Block — endpoint lockdown for Windows 10/11</span>
+    </span>
     <span class="mono" id="footer-meta">v1.0.0</span>
   </div>
 </footer>

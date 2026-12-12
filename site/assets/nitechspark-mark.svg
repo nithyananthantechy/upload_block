@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="NitechSpark">
+  <defs>
+    <linearGradient id="tile" x1="24" y1="1" x2="24" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a2331"/>
+      <stop offset="1" stop-color="#0c1119"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc08a"/>
+      <stop offset="0.55" stop-color="#ff8a4c"/>
+      <stop offset="1" stop-color="#ff5f35"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#tile)" stroke="#2b3648" stroke-width="1"/>
+  <path d="M24 6c1.2 9.2 8.8 16.8 18 18-9.2 1.2-16.8 8.8-18 18-1.2-9.2-8.8-16.8-18-18 9.2-1.2 16.8-8.8 18-18Z" fill="url(#spark)"/>
+  <path d="M37.5 5.5c.5 2.7 2.3 4.5 5 5-2.7.5-4.5 2.3-5 5-.5-2.7-2.3-4.5-5-5 2.7-.5 4.5-2.3 5-5Z" fill="#3ddc97" stroke="#0c1119" stroke-width="1.2"/>
+</svg>
