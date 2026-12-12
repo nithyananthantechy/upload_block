@@ -1,0 +1,54 @@
+{
+    "name":  "NoUploadLockdown",
+    "version":  "1.0.0",
+    "generated":  "2026-12-12 17:39",
+    "zip":  "NoUploadLockdown.zip",
+    "sizeBytes":  27326,
+    "sha256":  "758C1C3AD6C331846BBB9F85863AA2AC12653FF806F5CE0BBC86F87FE05BE9B4",
+    "files":  [
+                  {
+                      "path":  "Deploy-NoUpload.ps1",
+                      "size":  19492
+                  },
+                  {
+                      "path":  "README.md",
+                      "size":  7638
+                  },
+                  {
+                      "path":  "Verify-NoUpload.ps1",
+                      "size":  6753
+                  },
+                  {
+                      "path":  "docs/01-GPO-Deployment.md",
+                      "size":  5825
+                  },
+                  {
+                      "path":  "docs/02-Network-Layer.md",
+                      "size":  6364
+                  },
+                  {
+                      "path":  "docs/03-Exchange-MailRule.md",
+                      "size":  3204
+                  },
+                  {
+                      "path":  "docs/04-Extension-Deploy.md",
+                      "size":  3812
+                  },
+                  {
+                      "path":  "docs/05-Testing-Checklist.md",
+                      "size":  4909
+                  },
+                  {
+                      "path":  "extension/block-upload.js",
+                      "size":  3484
+                  },
+                  {
+                      "path":  "extension/Get-ExtensionId.ps1",
+                      "size":  2612
+                  },
+                  {
+                      "path":  "extension/manifest.json",
+                      "size":  494
+                  }
+              ]
+}

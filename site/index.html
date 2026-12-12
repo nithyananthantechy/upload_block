@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No-Upload Lockdown — Windows Deployment Kit</title>
+<style>
+  :root {
+    --bg: #0a0d12;
+    --panel: #10151f;
+    --panel-2: #151c28;
+    --line: #222c3d;
+    --text: #e8edf6;
+    --muted: #94a3b8;
+    --accent: #ff7a45;
+    --accent-soft: rgba(255, 122, 69, 0.12);
+    --ok: #3ddc97;
+    --warn: #ffcc66;
+    --mono: "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(255, 122, 69, 0.10), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(61, 220, 151, 0.06), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 75%);
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+
+  header.site {
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 13, 18, 0.72);
+    backdrop-filter: blur(10px);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .brand svg { flex: none; }
+
+  .brand-name {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-size: 15px;
+  }
+
+  .brand-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 13.5px;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #14100d;
+  }
+
+  .btn-primary:hover { background: #ff8c5d; }
+
+  .btn-ghost {
+    background: var(--panel-2);
+    color: var(--text);
+    border-color: var(--line);
+  }
+
+  .btn-ghost:hover { border-color: #34415a; }
+
+  .btn svg { flex: none; }
+
+  .hero {
+    padding: 84px 0 56px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(255, 122, 69, 0.25);
+    border-radius: 999px;
+    padding: 5px 12px;
+    margin-bottom: 22px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255, 122, 69, 0.18);
+  }
+
+  h1 {
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    margin: 0 0 20px;
+    font-weight: 750;
+  }
+
+  h1 .thin {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .lede {
+    font-size: 17px;
+    color: #b8c4d6;
+    max-width: 56ch;
+    margin: 0 0 30px;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-family: var(--mono);
+  }
+
+  .hero-card {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 14px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .traffic { display: flex; gap: 6px; }
+  .traffic i {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #2a3549;
+  }
+  .traffic i:first-child { background: #ff6b5e; }
+  .traffic i:nth-child(2) { background: #ffc04d; }
+  .traffic i:nth-child(3) { background: #3ddc97; }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px;
+    font-size: 13px;
+    border-bottom: 1px dashed rgba(34, 44, 61, 0.7);
+  }
+  .check-row:last-child { border-bottom: 0; }
+
+  .check-row .mark {
+    width: 18px; height: 18px;
+    display: grid; place-items: center;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    flex: none;
+  }
+
+  .ok { background: rgba(61, 220, 151, 0.14); color: var(--ok); }
+  .blocked { background: rgba(255, 122, 69, 0.14); color: var(--accent); }
+  .pending { background: rgba(148, 163, 184, 0.12); color: var(--muted); }
+
+  .check-row .val {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  section { padding: 58px 0; }
+
+  .section-head { margin-bottom: 30px; }
+
+  .kicker {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 3vw, 32px);
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+
+  .section-head p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 68ch;
+    font-size: 15px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 20px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+
+  .card:hover { border-color: #2f3c52; transform: translateY(-2px); }
+
+  .card .icon {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid; place-items: center;
+    margin-bottom: 14px;
+  }
+
+  .card h3 {
+    font-size: 15px;
+    margin: 0 0 6px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .card code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #c7d2e4;
+  }
+
+  .steps { display: grid; gap: 14px; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 20px 22px;
+  }
+
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(255, 122, 69, 0.2);
+  }
+
+  .step h3 {
+    font-size: 15.5px;
+    margin: 0 0 4px;
+    font-weight: 650;
+  }
+
+  .step > div > p {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+
+  .code {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0c1119;
+  }
+
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .copy {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy:hover { color: var(--text); border-color: #3a475f; }
+  .copy.copied { color: var(--ok); border-color: rgba(61, 220, 151, 0.4); }
+
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #d7e0ee;
+  }
+
+  pre .comment { color: #64748b; }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .note {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--warn);
+    border-radius: 10px;
+    padding: 18px 20px;
+    font-size: 13.5px;
+    color: #c5d0df;
+  }
+
+  .note strong { color: var(--warn); }
+
+  .note ul { margin: 10px 0 0; padding-left: 18px; }
+  .note li { margin-bottom: 6px; color: var(--muted); }
+  .note a { color: var(--accent); text-decoration: none; }
+  .note a:hover { text-decoration: underline; }
+
+  .downloads {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+
+  .dl-group {
+    padding: 14px 20px 6px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+    background: rgba(255, 255, 255, 0.015);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dl-row {
+    display: grid;
+    grid-template-columns: 26px 1fr auto auto;
+    gap: 14px;
+    align-items: center;
+    padding: 13px 20px;
+    border-bottom: 1px solid rgba(34, 44, 61, 0.65);
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.12s;
+  }
+
+  .dl-row:hover { background: rgba(255, 255, 255, 0.025); }
+  .dl-row:last-child { border-bottom: 0; }
+
+  .dl-row .ext {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 3px 0;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .dl-name {
+    font-family: var(--mono);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dl-desc {
+    display: block;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .dl-size {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 54px;
+    text-align: right;
+  }
+
+  .dl-arrow { color: var(--muted); font-size: 15px; }
+
+  .primary-dl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 20px;
+    background:
+      linear-gradient(120deg, rgba(255, 122, 69, 0.10), transparent 55%),
+      var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .primary-dl .t { font-weight: 650; font-size: 15px; }
+  .primary-dl .s { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+  .hash {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: #64748b;
+    word-break: break-all;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 30px 0 46px;
+    color: var(--muted);
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  footer .mono { font-family: var(--mono); font-size: 11px; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 56px; gap: 36px; }
+    .cards { grid-template-columns: 1fr 1fr; }
+    .split { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 620px) {
+    .cards { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .dl-row { grid-template-columns: 24px 1fr auto; }
+    .dl-size { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="28" height="28" rx="8" fill="#151c28" stroke="#2f3c52"/>
+        <path d="M15 8v9" stroke="#ff7a45" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M11.5 10.5 15 7l3.5 3.5" stroke="#ff7a45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 20h12" stroke="#ff7a45" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="22.5" cy="22.5" r="5.5" fill="#0a0d12" stroke="#3ddc97" stroke-width="1.6"/>
+        <path d="m20.6 20.6 3.8 3.8" stroke="#3ddc97" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span>
+        <span class="brand-name">No-Upload Lockdown</span>
+        <span class="brand-sub">Windows · Active Directory</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#what">What it blocks</a>
+      <a href="#deploy">Deploy</a>
+      <a href="#vm">Test on VM</a>
+      <a href="#downloads">Downloads</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="eyebrow"><span class="dot"></span>Deployment kit · v1.0.0</span>
+        <h1>Block every upload<br><span class="thin">except the company mailbox.</span></h1>
+        <p class="lede">
+          Endpoint policies for domain-joined Windows PCs: no file pickers, no drag-and-drop,
+          no cloud drives, no USB. Journaled and reversible. Download the kit, preview it,
+          then test on a VM.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="downloads/NoUploadLockdown.zip" download>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2v8m0 0 3-3M8 10 5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M3 12.5h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            Download kit (.zip)
+          </a>
+          <a class="btn btn-ghost" href="downloads/Deploy-NoUpload.ps1" download>Deploy script</a>
+          <a class="btn btn-ghost" href="#deploy">How to run</a>
+        </div>
+        <div class="chips">
+          <span class="chip">Edge · Chrome · Firefox</span>
+          <span class="chip">USB denied</span>
+          <span class="chip">OneDrive sync off</span>
+          <span class="chip">rollback journal</span>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Post-deployment verification preview">
+        <div class="hero-card-head">
+          <span>Verify-NoUpload.ps1</span>
+          <span class="traffic"><i></i><i></i><i></i></span>
+        </div>
+        <div class="check-row"><span class="mark ok">✓</span> Chrome file dialogs disabled <span class="val">0</span></div>
+        <div class="check-row"><span class="mark ok">✓</span> Edge file dialogs disabled <span class="val">0</span></div>
+        <div class="check-row"><span class="mark ok">✓</span> Removable storage denied <span class="val">1</span></div>
+        <div class="check-row"><span class="mark ok">✓</span> USB mass-storage driver <span class="val">4</span></div>
+        <div class="check-row"><span class="mark ok">✓</span> OneDrive sync disabled <span class="val">1</span></div>
+        <div class="check-row"><span class="mark ok">✓</span> Cross-device clipboard <span class="val">0</span></div>
+        <div class="check-row"><span class="mark ok">✓</span> Rollback journal present <span class="val">ok</span></div>
+      </aside>
+    </section>
+  </div>
+
+  <section id="what">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Endpoint coverage</div>
+        <h2>What the kit locks down</h2>
+        <p>Machine-wide HKLM policy, applied at boot. Every value is journaled so you can restore the exact previous state.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="icon">
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><rect x="2" y="3" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M2 6h13M5.5 9.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Browser file pickers</h3>
+          <p>Edge, Chrome and Firefox stop opening selection dialogs. Upload buttons behave as “Cancel”.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M3 13 8.5 3l5.5 10" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.6 9h5.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Cloud storage sites</h3>
+          <p>Dropbox, Drive, OneDrive, Box, MEGA, WeTransfer and ~60 more hosts are blocked in the browser.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M8.5 2v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M6 5.5 8.5 8 11 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11.5v1.5h11v-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Sync clients</h3>
+          <p>OneDrive sync is disabled; Dropbox, Google Drive, Box, MEGA, pCloud, iCloud and WeTransfer cannot launch.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><rect x="6" y="2" width="5" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 9.5V11a4.5 4.5 0 0 0 9 0V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h3>USB &amp; removable media</h3>
+          <p>All removable storage classes are denied and the USB mass-storage driver is switched off.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><rect x="5" y="2.5" width="7" height="12" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 5h3M7 7.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Clipboard sync</h3>
+          <p>Cross-device clipboard is disabled so copied text cannot hop to a phone or personal machine.</p>
+        </article>
+        <article class="card">
+          <div class="icon">
+            <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M8.5 2.5 14 4.6v4.1c0 3.1-2.2 5.2-5.5 6-3.3-.8-5.5-2.9-5.5-6V4.6l5.5-2.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m6.4 8.4 1.5 1.4 2.7-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Rollback built in</h3>
+          <p>Every change is recorded. <code>-Rollback</code> restores the exact prior state, including the USB driver.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="deploy">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Deployment</div>
+        <h2>Four steps on a test PC</h2>
+        <p>Use 64-bit Windows PowerShell <strong>as Administrator</strong>. A 32-bit shell would write policies into the wrong registry view, so the script refuses to run there.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <h3>Download and unpack</h3>
+            <p>Unblock the files after extracting so PowerShell does not treat them as downloaded content.</p>
+            <div class="code">
+              <div class="code-head"><span>PowerShell — unpack</span><button class="copy" data-copy="cmd-unpack">Copy</button></div>
+              <pre id="cmd-unpack"><code><span class="comment"># from your Downloads folder</span>
+Expand-Archive .\NoUploadLockdown.zip -DestinationPath C:\NoUploadLockdown -Force
+Set-Location C:\NoUploadLockdown
+Get-ChildItem -Recurse | Unblock-File</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <h3>Preview — no changes written</h3>
+            <p>Lists every registry value the script would set. Works without elevation.</p>
+            <div class="code">
+              <div class="code-head"><span>PowerShell — preview</span><button class="copy" data-copy="cmd-preview">Copy</button></div>
+              <pre id="cmd-preview"><code>.\Deploy-NoUpload.ps1 -WhatIf</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <h3>Apply, then reboot</h3>
+            <p>Reboot is required for the USB mass-storage driver change to take effect.</p>
+            <div class="code">
+              <div class="code-head"><span>PowerShell — elevated</span><button class="copy" data-copy="cmd-apply">Copy</button></div>
+              <pre id="cmd-apply"><code>.\Deploy-NoUpload.ps1
+<span class="comment"># optional: keep the company webmail reachable</span>
+.\Deploy-NoUpload.ps1 -AllowedHosts 'mail.contoso.com'</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <h3>Verify as a standard user</h3>
+            <p>Log in as a non-admin employee account, then run the read-only report. Exit code 1 means something failed.</p>
+            <div class="code">
+              <div class="code-head"><span>PowerShell — verify</span><button class="copy" data-copy="cmd-verify">Copy</button></div>
+              <pre id="cmd-verify"><code>.\Verify-NoUpload.ps1</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vm">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">VM test plan</div>
+        <h2>Prove it on a snapshot, not on a user</h2>
+        <p>Take a VM snapshot before applying. The rollback rehearsal is part of the test, not an afterthought.</p>
+      </div>
+      <div class="split">
+        <div class="note">
+          <strong>Before you apply</strong>
+          <ul>
+            <li>Windows 10/11 Pro or Enterprise, domain-joined or stand-alone.</li>
+            <li>A second, standard (non-admin) local account for testing.</li>
+            <li>VM snapshot taken, so a bad policy is one click away from gone.</li>
+            <li>Confirm you can still send mail with an attachment through Outlook.</li>
+          </ul>
+        </div>
+        <div class="code">
+          <div class="code-head"><span>PowerShell — full sequence</span><button class="copy" data-copy="cmd-all">Copy all</button></div>
+          <pre id="cmd-all"><code><span class="comment"># elevated, 64-bit PowerShell</span>
+.\Deploy-NoUpload.ps1 -WhatIf
+.\Deploy-NoUpload.ps1
+<span class="comment"># reboot, log in as a standard user</span>
+.\Verify-NoUpload.ps1
+
+<span class="comment"># rollback rehearsal (once)</span>
+.\Deploy-NoUpload.ps1 -Rollback</code></pre>
+        </div>
+      </div>
+      <div class="note" style="margin-top:14px">
+        <strong>What this cannot guarantee on its own.</strong>
+        Endpoint policy removes the upload <em>buttons</em>; a program can still open a socket.
+        For “never happens”, add the default-deny egress layer and remove local admin rights.
+        Read <a href="downloads/docs/02-Network-Layer.md" target="_blank" rel="noopener">02-Network-Layer.md</a>
+        and work through <a href="downloads/docs/05-Testing-Checklist.md" target="_blank" rel="noopener">05-Testing-Checklist.md</a>
+        before widening the rollout.
+      </div>
+    </div>
+  </section>
+
+  <section id="downloads">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Downloads</div>
+        <h2>Everything in the kit</h2>
+        <p>The zip contains the same files listed below. Sizes are filled in when the page is served locally.</p>
+      </div>
+
+      <div class="downloads">
+        <div class="primary-dl">
+          <div>
+            <div class="t">NoUploadLockdown.zip</div>
+            <div class="s" id="zip-meta">Full kit · scripts, docs, extension</div>
+          </div>
+          <a class="btn btn-primary" href="downloads/NoUploadLockdown.zip" download>Download .zip</a>
+        </div>
+
+        <div class="dl-group">Scripts</div>
+        <a class="dl-row" href="downloads/Deploy-NoUpload.ps1" download>
+          <span class="ext">ps1</span>
+          <span><span class="dl-name">Deploy-NoUpload.ps1</span><span class="dl-desc">Apply or roll back the lockdown</span></span>
+          <span class="dl-size" data-size="Deploy-NoUpload.ps1"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/Verify-NoUpload.ps1" download>
+          <span class="ext">ps1</span>
+          <span><span class="dl-name">Verify-NoUpload.ps1</span><span class="dl-desc">Read-only PASS/FAIL report</span></span>
+          <span class="dl-size" data-size="Verify-NoUpload.ps1"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+
+        <div class="dl-group">Documentation</div>
+        <a class="dl-row" href="downloads/README.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">README.md</span><span class="dl-desc">Overview, limits and quick start</span></span>
+          <span class="dl-size" data-size="README.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/docs/01-GPO-Deployment.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">01-GPO-Deployment.md</span><span class="dl-desc">Push to the domain, remove local admin</span></span>
+          <span class="dl-size" data-size="docs/01-GPO-Deployment.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/docs/02-Network-Layer.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">02-Network-Layer.md</span><span class="dl-desc">Default-deny egress — the real guarantee</span></span>
+          <span class="dl-size" data-size="docs/02-Network-Layer.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/docs/03-Exchange-MailRule.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">03-Exchange-MailRule.md</span><span class="dl-desc">Keep mail internal / block external attachments</span></span>
+          <span class="dl-size" data-size="docs/03-Exchange-MailRule.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/docs/04-Extension-Deploy.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">04-Extension-Deploy.md</span><span class="dl-desc">Pack and force-install the drag-drop blocker</span></span>
+          <span class="dl-size" data-size="docs/04-Extension-Deploy.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/docs/05-Testing-Checklist.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">05-Testing-Checklist.md</span><span class="dl-desc">Sign-off matrix for the VM and pilot</span></span>
+          <span class="dl-size" data-size="docs/05-Testing-Checklist.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+
+        <div class="dl-group">Extension (optional)</div>
+        <a class="dl-row" href="downloads/extension/manifest.json" download>
+          <span class="ext">json</span>
+          <span><span class="dl-name">extension/manifest.json</span><span class="dl-desc">Manifest V3, main-world content script</span></span>
+          <span class="dl-size" data-size="extension/manifest.json"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/extension/block-upload.js" download>
+          <span class="ext">js</span>
+          <span><span class="dl-name">extension/block-upload.js</span><span class="dl-desc">Blocks drag-drop, file paste and pickers</span></span>
+          <span class="dl-size" data-size="extension/block-upload.js"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/extension/Get-ExtensionId.ps1" download>
+          <span class="ext">ps1</span>
+          <span><span class="dl-name">extension/Get-ExtensionId.ps1</span><span class="dl-desc">Derive the CRX ID from the .pem key</span></span>
+          <span class="dl-size" data-size="extension/Get-ExtensionId.ps1"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+      </div>
+
+      <div class="hash" id="hash-line">SHA-256: loading…</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;width:100%">
+    <span>No-Upload Lockdown · built for AD-joined Windows 10/11</span>
+    <span class="mono" id="footer-meta">v1.0.0</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  function formatBytes(bytes) {
+    if (!bytes && bytes !== 0) { return ''; }
+    if (bytes < 1024) { return bytes + ' B'; }
+    if (bytes < 1024 * 1024) { return (bytes / 1024).toFixed(1) + ' KB'; }
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function copyWithFallback(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy') ? resolve() : reject(new Error('copy failed'));
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(area);
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var target = document.getElementById(button.getAttribute('data-copy'));
+      if (!target) { return; }
+      copyWithFallback(target.innerText.replace(/\u00a0/g, ' ')).then(function () {
+        var original = button.textContent;
+        button.textContent = 'Copied';
+        button.classList.add('copied');
+        setTimeout(function () {
+          button.textContent = original;
+          button.classList.remove('copied');
+        }, 1400);
+      }).catch(function () {
+        button.textContent = 'Select manually';
+      });
+    });
+  });
+
+  fetch('downloads/manifest.json', { cache: 'no-store' })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(function (manifest) {
+      if (!manifest) { return; }
+
+      var zipMeta = document.getElementById('zip-meta');
+      if (zipMeta && manifest.sizeBytes) {
+        zipMeta.textContent = 'Full kit · ' + formatBytes(manifest.sizeBytes) + ' · generated ' + manifest.generated;
+      }
+
+      var hashLine = document.getElementById('hash-line');
+      if (hashLine && manifest.sha256) {
+        hashLine.textContent = 'SHA-256: ' + manifest.sha256;
+      }
+
+      var footer = document.getElementById('footer-meta');
+      if (footer) {
+        footer.textContent = 'v' + manifest.version + ' · ' + manifest.generated;
+      }
+
+      var sizes = {};
+      (manifest.files || []).forEach(function (file) { sizes[file.path] = file.size; });
+
+      document.querySelectorAll('[data-size]').forEach(function (node) {
+        var size = sizes[node.getAttribute('data-size')];
+        node.textContent = size ? formatBytes(size) : '';
+      });
+    })
+    .catch(function () {
+      var hashLine = document.getElementById('hash-line');
+      if (hashLine) { hashLine.textContent = 'SHA-256 available when served from the site folder.'; }
+    });
+})();
+</script>
+</body>
+</html>
