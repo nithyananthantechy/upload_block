@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.applicationaccess</string>
+			<key>PayloadIdentifier</key>
+			<string>com.nitechspark.uploadblock.media.restrictions</string>
+			<key>PayloadUUID</key>
+			<string>A1B2C3D4-0002-4E5F-9A6B-7C8D9E0F1A20</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadDisplayName</key>
+			<string>Block external media storage</string>
+			<key>PayloadDescription</key>
+			<string>Prevents external disks, USB flash drives and optical media from mounting. Keyboards, mice, headsets and other non-storage USB devices keep working.</string>
+			<key>allowExternalMediaDataStorage</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>PayloadType</key>
+			<string>com.apple.systemuiserver</string>
+			<key>PayloadIdentifier</key>
+			<string>com.nitechspark.uploadblock.media.mountcontrols</string>
+			<key>PayloadUUID</key>
+			<string>A1B2C3D4-0003-4E5F-9A6B-7C8D9E0F1A20</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+			<key>PayloadDisplayName</key>
+			<string>Deny mounting of removable media</string>
+			<key>PayloadDescription</key>
+			<string>Legacy mount controls for macOS releases that predate the allowExternalMediaDataStorage restriction.</string>
+			<key>mount-controls</key>
+			<dict>
+				<key>bd</key>
+				<string>deny</string>
+				<key>blankbd</key>
+				<string>deny</string>
+				<key>blankcd</key>
+				<string>deny</string>
+				<key>blankdvd</key>
+				<string>deny</string>
+				<key>cd</key>
+				<string>deny</string>
+				<key>dvd</key>
+				<string>deny</string>
+				<key>dvdram</key>
+				<string>deny</string>
+				<key>harddisk-external</key>
+				<string>deny</string>
+			</dict>
+		</dict>
+	</array>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadIdentifier</key>
+	<string>com.nitechspark.uploadblock</string>
+	<key>PayloadUUID</key>
+	<string>A1B2C3D4-0001-4E5F-9A6B-7C8D9E0F1A20</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+	<key>PayloadDisplayName</key>
+	<string>NitechSpark Upload Block - external media</string>
+	<key>PayloadDescription</key>
+	<string>Denies mounting of external storage so files cannot leave the Mac on a USB stick or external disk.</string>
+	<key>PayloadOrganization</key>
+	<string>NitechSpark</string>
+	<key>PayloadScope</key>
+	<string>System</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+</dict>
+</plist>

@@ -1,0 +1,78 @@
+# NitechSpark Upload Block - canonical browser blocklist
+#
+# One hostname per line. Blank lines and lines starting with # are ignored.
+# Every platform script carries an embedded copy of this list; build-site.ps1
+# fails the build if the copies drift from this file.
+#
+# Cloud storage / file sharing
+dropbox.com
+dropboxusercontent.com
+drive.google.com
+docs.google.com
+onedrive.live.com
+1drv.ms
+sharepoint.com
+box.com
+mega.nz
+mega.io
+pcloud.com
+icedrive.net
+sync.com
+tresorit.com
+koofr.net
+mediafire.com
+4shared.com
+sendspace.com
+filedropper.com
+file.io
+transfer.sh
+gofile.io
+pixeldrain.com
+catbox.moe
+bayfiles.com
+krakenfiles.com
+zippyshare.com
+workupload.com
+filetransfer.io
+swisstransfer.com
+filemail.com
+send-anywhere.com
+wormhole.app
+easyupload.io
+filebin.net
+wetransfer.com
+we.tl
+litterbox.catbox.moe
+# Webmail (company mail stays open through Outlook/Exchange)
+gmail.com
+mail.google.com
+outlook.com
+outlook.live.com
+hotmail.com
+mail.yahoo.com
+mail.proton.me
+protonmail.com
+tutanota.com
+tutamail.com
+mail.zoho.com
+mail.yandex.com
+mail.ru
+gmx.com
+gmx.net
+mail.com
+aol.com
+icloud.com
+me.com
+fastmail.com
+hushmail.com
+# Text / paste exfiltration
+pastebin.com
+paste.ee
+hastebin.com
+ghostbin.com
+# Remote-access web clients
+remotedesktop.google.com
+anydesk.com
+teamviewer.com
+splashtop.com
+rustdesk.com

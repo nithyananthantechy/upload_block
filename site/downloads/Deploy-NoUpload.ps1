@@ -63,6 +63,16 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Windows 7 SP1 ships PowerShell 2.0. The policy logic needs 3.0+ (ConvertTo-Json,
+# ordered dictionaries). WMF 5.1 is recommended and is a normal GPO/SCCM package.
+if ($PSVersionTable.PSVersion.Major -lt 3) {
+    Write-Host ''
+    Write-Host 'Upload Block needs PowerShell 3.0 or newer (WMF 5.1 recommended on Windows 7).' -ForegroundColor Red
+    Write-Host ('Detected PowerShell {0}.' -f $PSVersionTable.PSVersion) -ForegroundColor Red
+    Write-Host 'Install Windows Management Framework, then re-run. No changes were made.' -ForegroundColor Red
+    exit 2
+}
+
 # ---------------------------------------------------------------------------
 # Registry locations
 # ---------------------------------------------------------------------------
@@ -258,6 +268,11 @@ function Set-FirefoxPolicyFile {
     if (-not (Test-Path -LiteralPath $FirefoxInstall)) {
         Write-Log 'Firefox is not installed on this machine - skipping policies.json.' 'WARN'
         return
+    }
+
+    $os = [Environment]::OSVersion.Version
+    if ($os.Major -eq 6 -and $os.Minor -eq 1) {
+        Write-Log 'Windows 7: Firefox 115 ESR has no AllowFileSelectionDialogs policy. Remove Firefox on Win7 or rely on the network layer.' 'WARN'
     }
     $distribution = Split-Path -Parent $FirefoxPoliciesFile
     if (-not (Test-Path -LiteralPath $distribution)) { New-Item -ItemType Directory -Path $distribution -Force | Out-Null }

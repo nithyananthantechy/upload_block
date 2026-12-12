@@ -1,22 +1,22 @@
 {
     "name":  "NoUploadLockdown",
-    "version":  "1.0.0",
-    "generated":  "2026-12-12 17:39",
+    "version":  "1.1.0",
+    "generated":  "2026-12-12 18:15",
     "zip":  "NoUploadLockdown.zip",
-    "sizeBytes":  27326,
-    "sha256":  "758C1C3AD6C331846BBB9F85863AA2AC12653FF806F5CE0BBC86F87FE05BE9B4",
+    "sizeBytes":  51865,
+    "sha256":  "DBC81FAA8EB7D2AAD1A695BD94FA9CD5C049799C9DBA92A62910FABCDE4830F0",
     "files":  [
                   {
                       "path":  "Deploy-NoUpload.ps1",
-                      "size":  19492
+                      "size":  20302
                   },
                   {
                       "path":  "README.md",
-                      "size":  7638
+                      "size":  10332
                   },
                   {
                       "path":  "Verify-NoUpload.ps1",
-                      "size":  6753
+                      "size":  7114
                   },
                   {
                       "path":  "docs/01-GPO-Deployment.md",
@@ -36,7 +36,19 @@
                   },
                   {
                       "path":  "docs/05-Testing-Checklist.md",
-                      "size":  4909
+                      "size":  7000
+                  },
+                  {
+                      "path":  "docs/06-Linux-Deployment.md",
+                      "size":  5406
+                  },
+                  {
+                      "path":  "docs/07-macOS-Deployment.md",
+                      "size":  5232
+                  },
+                  {
+                      "path":  "docs/08-Platform-Matrix.md",
+                      "size":  4723
                   },
                   {
                       "path":  "extension/block-upload.js",
@@ -49,6 +61,22 @@
                   {
                       "path":  "extension/manifest.json",
                       "size":  494
+                  },
+                  {
+                      "path":  "linux/block-uploads.sh",
+                      "size":  22710
+                  },
+                  {
+                      "path":  "macos/block-uploads.sh",
+                      "size":  21858
+                  },
+                  {
+                      "path":  "macos/UploadBlock.mobileconfig",
+                      "size":  2564
+                  },
+                  {
+                      "path":  "shared/blocked-hosts.txt",
+                      "size":  1303
                   }
               ]
 }

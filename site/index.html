@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NitechSpark — Upload Block | Windows Endpoint Lockdown</title>
-<meta name="description" content="NitechSpark Upload Block: stop file uploads on Windows domain PCs while keeping the company mailbox. Download the deployment kit, preview it, test on a VM.">
+<title>NitechSpark - Upload Block | Windows, Linux, macOS</title>
+<meta name="description" content="NitechSpark Upload Block: stop file uploads on Windows 7-11, Linux and macOS while keeping the company mailbox. Download the kit, preview it, test on a VM.">
 <meta name="theme-color" content="#0a0d12">
 <link rel="icon" type="image/svg+xml" href="assets/nitechspark-mark.svg">
 <meta property="og:title" content="NitechSpark — Upload Block">
@@ -369,6 +369,83 @@
     color: #c7d2e4;
   }
 
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--panel);
+  }
+
+  .matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 640px;
+  }
+
+  .matrix th,
+  .matrix td {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(34, 44, 61, 0.7);
+    vertical-align: top;
+  }
+
+  .matrix th {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.02);
+    font-weight: 700;
+  }
+
+  .matrix tr:last-child td { border-bottom: 0; }
+
+  .matrix td:first-child {
+    font-weight: 650;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .matrix .yes { color: var(--ok); font-weight: 600; }
+  .matrix .part { color: var(--warn); font-weight: 600; }
+  .matrix .no { color: var(--muted); }
+  .matrix .cell-note { color: var(--muted); font-size: 12.5px; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 11px 16px;
+    margin-bottom: -1px;
+    cursor: pointer;
+    border-radius: 9px 9px 0 0;
+    transition: color 0.15s, background 0.15s;
+  }
+
+  .tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.025); }
+
+  .tab.is-active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  .panel { display: none; }
+  .panel.is-active { display: block; }
+
   .steps { display: grid; gap: 14px; }
 
   .step {
@@ -643,12 +720,13 @@
       <svg class="brand-mark" width="34" height="34" aria-hidden="true"><use href="#ns-mark"/></svg>
       <span>
         <span class="brand-name">Nitech<span class="brand-spark">Spark</span></span>
-        <span class="brand-sub">Upload Block · Windows endpoints</span>
+        <span class="brand-sub">Upload Block · Endpoint policy</span>
       </span>
     </a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#what">What it blocks</a>
-      <a href="#deploy">Deploy</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#deploy">Run it</a>
       <a href="#vm">Test on VM</a>
       <a href="#downloads">Downloads</a>
     </nav>
@@ -659,12 +737,11 @@
   <div class="wrap">
     <section class="hero">
       <div>
-        <span class="eyebrow"><span class="dot"></span>NitechSpark · Upload Block · v1.0.0</span>
+        <span class="eyebrow"><span class="dot"></span>NitechSpark · Upload Block · v1.1.0</span>
         <h1>Block every upload<br><span class="thin">except the company mailbox.</span></h1>
         <p class="lede">
-          Endpoint policies for domain-joined Windows PCs: no file pickers, no drag-and-drop,
-          no cloud drives, no USB. Journaled and reversible. Download the kit, preview it,
-          then test on a VM.
+          Endpoint policy for Windows 7-11, Linux and macOS: no file pickers, no cloud drives,
+          no USB. Journaled and reversible. Download the kit, preview it, then test on a VM.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="downloads/NoUploadLockdown.zip" download>
@@ -674,13 +751,14 @@
             </svg>
             Download kit (.zip)
           </a>
-          <a class="btn btn-ghost" href="downloads/Deploy-NoUpload.ps1" download>Deploy script</a>
-          <a class="btn btn-ghost" href="#deploy">How to run</a>
+          <a class="btn btn-ghost" href="#deploy">Run it</a>
+          <a class="btn btn-ghost" href="#platforms">Platform support</a>
         </div>
         <div class="chips">
-          <span class="chip">Edge · Chrome · Firefox</span>
+          <span class="chip">Windows 7-11</span>
+          <span class="chip">Linux</span>
+          <span class="chip">macOS</span>
           <span class="chip">USB denied</span>
-          <span class="chip">OneDrive sync off</span>
           <span class="chip">rollback journal</span>
         </div>
       </div>
@@ -706,7 +784,7 @@
       <div class="section-head">
         <div class="kicker">Endpoint coverage</div>
         <h2>What the kit locks down</h2>
-        <p>Machine-wide HKLM policy, applied at boot. Every value is journaled so you can restore the exact previous state.</p>
+        <p>Machine-wide policy - registry on Windows, managed JSON and udev on Linux, managed preferences and a profile on macOS. Every value is journaled so you can restore the exact previous state.</p>
       </div>
       <div class="cards">
         <article class="card">
@@ -714,7 +792,7 @@
             <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><rect x="2" y="3" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M2 6h13M5.5 9.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
           </div>
           <h3>Browser file pickers</h3>
-          <p>Edge, Chrome and Firefox stop opening selection dialogs. Upload buttons behave as “Cancel”.</p>
+          <p>Edge, Chrome, Chromium, Brave, Vivaldi and Firefox stop opening selection dialogs. Upload buttons behave as “Cancel”.</p>
         </article>
         <article class="card">
           <div class="icon">
@@ -728,14 +806,14 @@
             <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M8.5 2v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M6 5.5 8.5 8 11 5.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11.5v1.5h11v-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
           </div>
           <h3>Sync clients</h3>
-          <p>OneDrive sync is disabled; Dropbox, Google Drive, Box, MEGA, pCloud, iCloud and WeTransfer cannot launch.</p>
+          <p>OneDrive sync is disabled on Windows and cloud sync clients cannot launch. On macOS and Linux, remove or restrict those apps.</p>
         </article>
         <article class="card">
           <div class="icon">
             <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><rect x="6" y="2" width="5" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 9.5V11a4.5 4.5 0 0 0 9 0V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
           </div>
           <h3>USB &amp; removable media</h3>
-          <p>All removable storage classes are denied and the USB mass-storage driver is switched off.</p>
+          <p>Denied by registry policy on Windows, by <code>usb-storage</code> plus udev on Linux, and by a configuration profile on macOS.</p>
         </article>
         <article class="card">
           <div class="icon">
@@ -749,9 +827,70 @@
             <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M8.5 2.5 14 4.6v4.1c0 3.1-2.2 5.2-5.5 6-3.3-.8-5.5-2.9-5.5-6V4.6l5.5-2.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m6.4 8.4 1.5 1.4 2.7-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <h3>Rollback built in</h3>
-          <p>Every change is recorded. <code>-Rollback</code> restores the exact prior state, including the USB driver.</p>
+          <p>Every change is recorded. <code>-Rollback</code> / <code>--rollback</code> restores the exact prior state, including drivers and profiles.</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section id="platforms">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Platform support</div>
+        <h2>Windows 7 to 11, Linux and macOS</h2>
+        <p>One policy model, three native implementations. Older machines work within their browser limits - the table states exactly where the edges are.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Browser policy</th>
+              <th>USB / external media</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows 11 / 10 (1809+)</td>
+              <td class="yes">Full</td>
+              <td class="yes">Denied + driver off</td>
+              <td class="cell-note">Edge, Chrome, Chromium, Firefox 124+. 64-bit PowerShell 3.0+.</td>
+            </tr>
+            <tr>
+              <td>Windows 8.1 / older 10</td>
+              <td class="part">Full for Chromium 109</td>
+              <td class="yes">Denied + driver off</td>
+              <td class="cell-note">Last Chromium build is 109. Edge Chromium needs Windows 10 1809+.</td>
+            </tr>
+            <tr>
+              <td>Windows 7 SP1</td>
+              <td class="part">Chromium 109 only</td>
+              <td class="yes">Denied + driver off</td>
+              <td class="cell-note">Needs WMF 3.0+ (5.1 recommended). No Edge. Firefox 115 ESR ignores the file-dialog policy - remove it.</td>
+            </tr>
+            <tr>
+              <td>Windows Server 2016-2022</td>
+              <td class="yes">Full</td>
+              <td class="yes">Denied + driver off</td>
+              <td class="cell-note">Same policy keys. Add the per-user setting on terminal servers.</td>
+            </tr>
+            <tr>
+              <td>Linux</td>
+              <td class="yes">Full</td>
+              <td class="yes"><code>usb-storage</code> + udev</td>
+              <td class="cell-note">Chrome, Chromium, Edge, Brave, Firefox. bash 4.2+; <code>python3</code> or <code>jq</code> only to merge an existing Firefox policy.</td>
+            </tr>
+            <tr>
+              <td>macOS 10.13+</td>
+              <td class="yes">Full</td>
+              <td class="yes">Configuration profile</td>
+              <td class="cell-note">Chrome, Chrome Beta, Edge, Brave, Vivaldi, Firefox. On macOS 11+ the profile needs a one-time approval, or push it via MDM.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hash">Full matrix, including which channel is covered on which OS: <a href="downloads/docs/08-Platform-Matrix.md" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none">docs/08-Platform-Matrix.md</a></div>
     </div>
   </section>
 
@@ -759,10 +898,20 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">Deployment</div>
-        <h2>Four steps on a test PC</h2>
-        <p>Use 64-bit Windows PowerShell <strong>as Administrator</strong>. A 32-bit shell would write policies into the wrong registry view, so the script refuses to run there.</p>
+        <h2>Preview, apply, verify, roll back</h2>
+        <p>Same four steps on every platform. Preview first, apply second, verify as a standard user, and rehearse the rollback while the machine is still disposable.</p>
       </div>
 
+      <div class="tabs" role="tablist" aria-label="Deployment platform">
+        <button class="tab is-active" role="tab" aria-selected="true" data-platform="windows">Windows 7-11</button>
+        <button class="tab" role="tab" aria-selected="false" data-platform="linux">Linux</button>
+        <button class="tab" role="tab" aria-selected="false" data-platform="macos">macOS</button>
+      </div>
+
+      <div class="panel is-active" data-panel="windows">
+        <div class="note" style="margin-bottom:14px">
+          <strong>Windows:</strong> use 64-bit Windows PowerShell as Administrator. A 32-bit shell writes policies into the wrong registry view, so the script refuses to run there.
+        </div>
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
@@ -817,6 +966,130 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
           </div>
         </div>
       </div>
+      </div>
+
+      <div class="panel" data-panel="linux">
+        <div class="note" style="margin-bottom:14px">
+          <strong>Linux:</strong> bash 4.2+ and root. <code>python3</code> or <code>jq</code> is only needed to merge an existing Firefox <code>policies.json</code>; without either, that file is left untouched.
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Unpack and preview</h3>
+              <p>The preview writes nothing and does not need root.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — unpack + preview</span><button class="copy" data-copy="lin-preview">Copy</button></div>
+                <pre id="lin-preview"><code>unzip NoUploadLockdown.zip -d ~/no-upload-lockdown
+cd ~/no-upload-lockdown/linux
+./block-uploads.sh --dry-run</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Apply</h3>
+              <p>Writes browser policy under <code>/etc</code>, refuses <code>usb-storage</code>, and backs up every file it touches.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — elevated</span><button class="copy" data-copy="lin-apply">Copy</button></div>
+                <pre id="lin-apply"><code>sudo ./block-uploads.sh
+<span class="comment"># optional: keep the company webmail readable (uploads stay blocked)</span>
+sudo ./block-uploads.sh --allow mail.contoso.com</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Reboot, then verify</h3>
+              <p>Run the status report as your normal user. Exit code 1 means something failed.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — verify</span><button class="copy" data-copy="lin-verify">Copy</button></div>
+                <pre id="lin-verify"><code>sudo reboot
+<span class="comment"># after reboot, as your normal user</span>
+./block-uploads.sh --status</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Rehearse the rollback</h3>
+              <p>Restores every file from the manifest and removes the files it created.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — rollback</span><button class="copy" data-copy="lin-rollback">Copy</button></div>
+                <pre id="lin-rollback"><code>sudo ./block-uploads.sh --rollback
+sudo reboot</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="macos">
+        <div class="note" style="margin-bottom:14px">
+          <strong>macOS:</strong> keep <code>UploadBlock.mobileconfig</code> next to the script. That profile is the piece that denies USB and external disks; on macOS 11+ it needs a one-time approval, or push it through MDM.
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Unpack and preview</h3>
+              <p>The preview writes nothing and does not need root.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — unpack + preview</span><button class="copy" data-copy="mac-preview">Copy</button></div>
+                <pre id="mac-preview"><code>unzip NoUploadLockdown.zip -d ~/no-upload-lockdown
+cd ~/no-upload-lockdown/macos
+./block-uploads.sh --dry-run</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Apply</h3>
+              <p>Writes managed preferences for the installed browsers and installs the media profile.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — elevated</span><button class="copy" data-copy="mac-apply">Copy</button></div>
+                <pre id="mac-apply"><code>sudo ./block-uploads.sh
+<span class="comment"># if macOS asks, approve the profile:</span>
+<span class="comment">#   System Settings &gt; General &gt; Device Management</span></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Verify</h3>
+              <p>Quit and reopen the browsers, then run the status report as your normal user.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — verify</span><button class="copy" data-copy="mac-verify">Copy</button></div>
+                <pre id="mac-verify"><code>./block-uploads.sh --status
+<span class="comment"># then check chrome://policy or edge://policy for AllowFileSelectionDialogs = false</span></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="step-num">4</div>
+            <div>
+              <h3>Rehearse the rollback</h3>
+              <p>Restores or removes every plist, removes the profile, and flushes the preferences cache.</p>
+              <div class="code">
+                <div class="code-head"><span>bash — rollback</span><button class="copy" data-copy="mac-rollback">Copy</button></div>
+                <pre id="mac-rollback"><code>sudo ./block-uploads.sh --rollback
+<span class="comment"># reboot if the media profile was installed</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -831,14 +1104,14 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
         <div class="note">
           <strong>Before you apply</strong>
           <ul>
-            <li>Windows 10/11 Pro or Enterprise, domain-joined or stand-alone.</li>
-            <li>A second, standard (non-admin) local account for testing.</li>
+            <li>Windows 10/11 Pro or Enterprise, any modern Linux distribution, or macOS 10.13+.</li>
+            <li>A second, standard (non-admin / non-root) account for testing.</li>
             <li>VM snapshot taken, so a bad policy is one click away from gone.</li>
             <li>Confirm you can still send mail with an attachment through Outlook.</li>
           </ul>
         </div>
         <div class="code">
-          <div class="code-head"><span>PowerShell — full sequence</span><button class="copy" data-copy="cmd-all">Copy all</button></div>
+          <div class="code-head"><span>PowerShell — Windows sequence</span><button class="copy" data-copy="cmd-all">Copy all</button></div>
           <pre id="cmd-all"><code><span class="comment"># elevated, 64-bit PowerShell</span>
 .\Deploy-NoUpload.ps1 -WhatIf
 .\Deploy-NoUpload.ps1
@@ -852,7 +1125,7 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
       <div class="note" style="margin-top:14px">
         <strong>What this cannot guarantee on its own.</strong>
         Endpoint policy removes the upload <em>buttons</em>; a program can still open a socket.
-        For “never happens”, add the default-deny egress layer and remove local admin rights.
+        For “never happens”, add the default-deny egress layer and remove local admin / root rights.
         Read <a href="downloads/docs/02-Network-Layer.md" target="_blank" rel="noopener">02-Network-Layer.md</a>
         and work through <a href="downloads/docs/05-Testing-Checklist.md" target="_blank" rel="noopener">05-Testing-Checklist.md</a>
         before widening the rollout.
@@ -872,15 +1145,15 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
         <div class="primary-dl">
           <div>
             <div class="t">NoUploadLockdown.zip</div>
-            <div class="s" id="zip-meta">Full kit · scripts, docs, extension</div>
+            <div class="s" id="zip-meta">Full kit · Windows, Linux, macOS · scripts, docs, extension</div>
           </div>
           <a class="btn btn-primary" href="downloads/NoUploadLockdown.zip" download>Download .zip</a>
         </div>
 
-        <div class="dl-group">Scripts</div>
+        <div class="dl-group">Windows</div>
         <a class="dl-row" href="downloads/Deploy-NoUpload.ps1" download>
           <span class="ext">ps1</span>
-          <span><span class="dl-name">Deploy-NoUpload.ps1</span><span class="dl-desc">Apply or roll back the lockdown</span></span>
+          <span><span class="dl-name">Deploy-NoUpload.ps1</span><span class="dl-desc">Apply or roll back the lockdown (Windows 7-11)</span></span>
           <span class="dl-size" data-size="Deploy-NoUpload.ps1"></span>
           <span class="dl-arrow">↓</span>
         </a>
@@ -888,6 +1161,36 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
           <span class="ext">ps1</span>
           <span><span class="dl-name">Verify-NoUpload.ps1</span><span class="dl-desc">Read-only PASS/FAIL report</span></span>
           <span class="dl-size" data-size="Verify-NoUpload.ps1"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+
+        <div class="dl-group">Linux</div>
+        <a class="dl-row" href="downloads/linux/block-uploads.sh" download>
+          <span class="ext">sh</span>
+          <span><span class="dl-name">linux/block-uploads.sh</span><span class="dl-desc">Apply, --status, --rollback, --dry-run</span></span>
+          <span class="dl-size" data-size="linux/block-uploads.sh"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+
+        <div class="dl-group">macOS</div>
+        <a class="dl-row" href="downloads/macos/block-uploads.sh" download>
+          <span class="ext">sh</span>
+          <span><span class="dl-name">macos/block-uploads.sh</span><span class="dl-desc">Apply, --status, --rollback, --dry-run</span></span>
+          <span class="dl-size" data-size="macos/block-uploads.sh"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/macos/UploadBlock.mobileconfig" download>
+          <span class="ext">xml</span>
+          <span><span class="dl-name">macos/UploadBlock.mobileconfig</span><span class="dl-desc">Configuration profile: deny external media</span></span>
+          <span class="dl-size" data-size="macos/UploadBlock.mobileconfig"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+
+        <div class="dl-group">Shared</div>
+        <a class="dl-row" href="downloads/shared/blocked-hosts.txt" download>
+          <span class="ext">txt</span>
+          <span><span class="dl-name">shared/blocked-hosts.txt</span><span class="dl-desc">Canonical blocklist used by all three scripts</span></span>
+          <span class="dl-size" data-size="shared/blocked-hosts.txt"></span>
           <span class="dl-arrow">↓</span>
         </a>
 
@@ -928,6 +1231,24 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
           <span class="dl-size" data-size="docs/05-Testing-Checklist.md"></span>
           <span class="dl-arrow">↓</span>
         </a>
+        <a class="dl-row" href="downloads/docs/06-Linux-Deployment.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">06-Linux-Deployment.md</span><span class="dl-desc">Distro support, /etc policy, udev, Ansible</span></span>
+          <span class="dl-size" data-size="docs/06-Linux-Deployment.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/docs/07-macOS-Deployment.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">07-macOS-Deployment.md</span><span class="dl-desc">Managed preferences, profile approval, MDM</span></span>
+          <span class="dl-size" data-size="docs/07-macOS-Deployment.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
+        <a class="dl-row" href="downloads/docs/08-Platform-Matrix.md" download>
+          <span class="ext">md</span>
+          <span><span class="dl-name">08-Platform-Matrix.md</span><span class="dl-desc">Coverage per OS, version floors, gaps</span></span>
+          <span class="dl-size" data-size="docs/08-Platform-Matrix.md"></span>
+          <span class="dl-arrow">↓</span>
+        </a>
 
         <div class="dl-group">Extension (optional)</div>
         <a class="dl-row" href="downloads/extension/manifest.json" download>
@@ -959,9 +1280,9 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
   <div class="wrap footer-inner">
     <span class="footer-brand">
       <svg width="18" height="18" aria-hidden="true"><use href="#ns-mark"/></svg>
-      <span><strong>NitechSpark</strong> · Upload Block — endpoint lockdown for Windows 10/11</span>
+      <span><strong>NitechSpark</strong> · Upload Block — endpoint lockdown for Windows 7-11, Linux and macOS</span>
     </span>
-    <span class="mono" id="footer-meta">v1.0.0</span>
+    <span class="mono" id="footer-meta">v1.1.0</span>
   </div>
 </footer>
 
@@ -998,11 +1319,39 @@ Get-ChildItem -Recurse | Unblock-File</code></pre>
     });
   }
 
+  // Platform tabs
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+
+  function selectPlatform(name) {
+    tabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-platform') === name;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    panels.forEach(function (panel) {
+      panel.classList.toggle('is-active', panel.getAttribute('data-panel') === name);
+    });
+    try { history.replaceState(null, '', '#deploy-' + name); } catch (err) { /* ignore */ }
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { selectPlatform(tab.getAttribute('data-platform')); });
+  });
+
+  if (window.location.hash.indexOf('#deploy-') === 0) {
+    var initial = window.location.hash.replace('#deploy-', '');
+    if (tabs.some(function (tab) { return tab.getAttribute('data-platform') === initial; })) {
+      selectPlatform(initial);
+    }
+  }
+
   document.querySelectorAll('[data-copy]').forEach(function (button) {
     button.addEventListener('click', function () {
       var target = document.getElementById(button.getAttribute('data-copy'));
       if (!target) { return; }
-      copyWithFallback(target.innerText.replace(/\u00a0/g, ' ')).then(function () {
+      var text = (target.textContent || '').replace(/\u00a0/g, ' ').replace(/^\s+|\s+$/g, '');
+      copyWithFallback(text).then(function () {
         var original = button.textContent;
         button.textContent = 'Copied';
         button.classList.add('copied');

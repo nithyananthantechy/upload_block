@@ -28,9 +28,77 @@ $Downloads = Join-Path $SiteDir 'downloads'
 Write-Host ('Kit root : {0}' -f $KitRoot)
 Write-Host ('Site dir : {0}' -f $SiteDir)
 
-# Collect kit files, never the site folder itself.
-$files = @(Get-ChildItem -LiteralPath $KitRoot -Recurse -File -Force |
-    Where-Object { -not $_.FullName.StartsWith($SiteDir, [System.StringComparison]::OrdinalIgnoreCase) })
+# ---------------------------------------------------------------------------
+# Guard: every platform script must carry the canonical blocklist.
+# ---------------------------------------------------------------------------
+function Test-BlocklistParity {
+    param([string]$Root)
+
+    $canonicalFile = Join-Path $Root 'shared\blocked-hosts.txt'
+    if (-not (Test-Path -LiteralPath $canonicalFile)) {
+        throw ('Missing canonical blocklist: {0}' -f $canonicalFile)
+    }
+
+    $hosts = @(Get-Content -LiteralPath $canonicalFile -Encoding UTF8 |
+        ForEach-Object { $_.Trim() } |
+        Where-Object { $_ -and -not $_.StartsWith('#') })
+
+    $targets = @(
+        @{ Path = 'Deploy-NoUpload.ps1';        Style = 'quoted' },
+        @{ Path = 'linux\block-uploads.sh';     Style = 'line'   },
+        @{ Path = 'macos\block-uploads.sh';     Style = 'line'   }
+    )
+
+    foreach ($target in $targets) {
+        $full = Join-Path $Root $target.Path
+        if (-not (Test-Path -LiteralPath $full)) {
+            throw ('Blocklist target not found: {0}' -f $full)
+        }
+        $text = Get-Content -LiteralPath $full -Raw -Encoding UTF8
+        $lines = @($text -split "`r?`n" | ForEach-Object { $_.Trim() })
+        $missing = @()
+        foreach ($blockHost in $hosts) {
+            if ($target.Style -eq 'quoted') {
+                if (-not $text.Contains("'$blockHost'")) { $missing += $blockHost }
+            } elseif ($lines -notcontains $blockHost) {
+                $missing += $blockHost
+            }
+        }
+        if ($missing.Count -gt 0) {
+            throw ('{0} is missing {1} host(s) from shared\blocked-hosts.txt: {2}' -f `
+                $target.Path, $missing.Count, ($missing -join ', '))
+        }
+        Write-Host ('Blocklist OK: {0} ({1} hosts)' -f $target.Path, $hosts.Count)
+    }
+}
+
+Test-BlocklistParity -Root $KitRoot
+
+# Collect kit files: never the site folder, git metadata or secrets.
+$skipRoots = @(
+    $SiteDir,
+    (Join-Path $KitRoot '.git'),
+    (Join-Path $KitRoot '.github')
+) | ForEach-Object { $_.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar }
+
+$skipNames = @('*.pem', '*.pfx', '*.log', 'journal*.json', 'firefox-policies.backup.json', 'firefox.marker.json', '.gitignore', 'vercel.json')
+
+$files = @(Get-ChildItem -LiteralPath $KitRoot -Recurse -File -Force | Where-Object {
+    $candidate = $_
+    $skip = $false
+    foreach ($root in $skipRoots) {
+        if ($candidate.FullName.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)) {
+            $skip = $true
+            break
+        }
+    }
+    if (-not $skip) {
+        foreach ($pattern in $skipNames) {
+            if ($candidate.Name -like $pattern) { $skip = $true; break }
+        }
+    }
+    -not $skip
+})
 
 if ($files.Count -eq 0) { throw 'No kit files found. Is build-site.ps1 inside the kit folder?' }
 
@@ -83,7 +151,7 @@ $fileList = foreach ($file in $files) {
 
 $manifest = [ordered]@{
     name      = 'NoUploadLockdown'
-    version   = '1.0.0'
+    version   = '1.1.0'
     generated = (Get-Date).ToString('yyyy-MM-dd HH:mm')
     zip       = 'NoUploadLockdown.zip'
     sizeBytes = $zipItem.Length

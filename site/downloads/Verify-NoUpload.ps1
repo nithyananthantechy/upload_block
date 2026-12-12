@@ -17,6 +17,14 @@ param(
 
 $ErrorActionPreference = 'Continue'
 
+# Windows 7 SP1 ships PowerShell 2.0; the report uses Get-CimInstance (3.0+).
+if ($PSVersionTable.PSVersion.Major -lt 3) {
+    Write-Host ''
+    Write-Host 'Verify-NoUpload.ps1 needs PowerShell 3.0 or newer (WMF 5.1 on Windows 7).' -ForegroundColor Red
+    Write-Host ('Detected PowerShell {0}.' -f $PSVersionTable.PSVersion) -ForegroundColor Red
+    exit 2
+}
+
 $ChromePolicy    = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
 $EdgePolicy      = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
 $FirefoxPolicy   = 'HKLM:\SOFTWARE\Policies\Mozilla\Firefox'
