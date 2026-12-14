@@ -129,6 +129,20 @@ Test-Dword -Path $OneDrivePolicy  -Name 'DisableFileSyncNGSC' -Expected 1 -Label
 Test-Dword -Path $SystemPolicy    -Name 'AllowCrossDeviceClipboard' -Expected 0 -Label 'Cross-device clipboard sync disabled'
 Test-Dword -Path $ExplorerPolicy  -Name 'DisallowRun' -Expected 1 -Label 'Explorer DisallowRun enabled'
 
+# UltraViewer: its own file transfer is not browser policy. The only in-app switch is
+# AllowSendFile under HKLM (machine-wide, host side).
+$uvKey = 'HKLM:\SOFTWARE\WOW6432Node\UltraViewer'
+$uvInstalled = Test-Path -LiteralPath $uvKey
+if ($uvInstalled) {
+    $uvAllow = $null
+    try { $uvAllow = (Get-Item -LiteralPath $uvKey).GetValue('AllowSendFile', $null) } catch { }
+    if ([string]$uvAllow -eq 'False') {
+        Write-Result 'PASS' 'UltraViewer file transfer set to False (AllowSendFile)' 'Remote control still works; confirm with a real session in both directions.'
+    } else {
+        Write-Result 'WARN' ('UltraViewer file transfer is {0}' -f $(if ($null -eq $uvAllow) { 'unset' } else { $uvAllow })) 'UltraViewer can still move files outside browser policy. Re-run Deploy with -BlockUltraViewerTransfer.'
+    }
+}
+
 # Journal / deployment state
 if (Test-Path -LiteralPath (Join-Path $StateDir 'journal.json')) {
     Write-Result 'PASS' 'Rollback journal present' (Join-Path $StateDir 'journal.json')
@@ -136,8 +150,7 @@ if (Test-Path -LiteralPath (Join-Path $StateDir 'journal.json')) {
     Write-Result 'WARN' 'No rollback journal found' 'Deploy was not run from central state, or the journal was moved.'
 }
 
-# Local admin check (a local admin can undo all of the above)
-$admin = $false
+# Local admin check (a local admin can undo all of the above)$admin = $false
 try {
     $whoami = & whoami /groups 2>$null
     $admin = [bool]($whoami | Select-String -SimpleMatch 'S-1-5-32-544')

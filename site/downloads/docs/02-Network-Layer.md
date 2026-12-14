@@ -108,6 +108,34 @@ Notes:
   the firewall.
 - Removing a sinkhole: `Remove-DnsServerZone -Name <domain> -Force`.
 
+## Remote-support tools (UltraViewer, AnyDesk, TeamViewer, RustDesk, Splashtop)
+
+These apps carry their own file transfer over the same connection they use for remote control.
+Browser policy cannot see it, and there is **no supported setting that keeps remote control but
+removes file transfer**. UltraViewer only exposes `AllowSendFile` (HKLM host-side permission),
+which governs the remote side *sending files into* the PC - not the PC's files being pulled out.
+The kit can write it with `-BlockUltraViewerTransfer`, but treat that as partial hardening.
+
+Three endings, in order of strength:
+
+1. **Remove the tool from employee PCs.** Use a remote-support tool that has no file transfer:
+   Windows **Quick Assist** (`msra.exe` / Start > Quick Assist) is built in on Windows 10/11 and
+   cannot move files.
+2. **RDP with redirection disabled.** Remote control works, file transfer does not:
+   ```text
+   Computer Configuration > Administrative Templates > Windows Components >
+   Remote Desktop Services > Remote Desktop Session Host > Device and Resource Redirection
+     Do not allow drive redirection            = Enabled   (fDisableCdm)
+     Do not allow clipboard redirection        = Enabled   (fDisableClip)
+     Do not allow COM port redirection         = Enabled   (fDisableCcm)
+     Do not allow LPT port redirection         = Enabled   (fDisableLpt)
+     Do not allow supported Plug and Play device redirection = Enabled (fDisablePnpp)
+   ```
+   Restrict who can reach 3389 with a firewall rule limited to the IT subnet.
+3. **Default-deny egress.** If the relay of the remote tool is not in the allowlist, no build,
+   renamed copy or reinstall can transfer anything — but the tool also stops working, so keep a
+   separate IT path.
+
 ## Also block direct mail ports on workstations
 
 Prevents "upload via SMTP to a personal provider" without touching Outlook (which talks to

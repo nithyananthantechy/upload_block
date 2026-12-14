@@ -205,6 +205,11 @@ network layer, device policy or HR policy:
   drops. The extension covers Chromium only.
 - **Downloaded uploader tools** - blocked only if execution is restricted (AppLocker/WDAC,
   Linux `noexec`/AppArmor, macOS notarisation policy) and internet egress is allowlisted.
+- **Remote-support tools** (UltraViewer, AnyDesk, TeamViewer, RustDesk, Splashtop) - they carry
+  their own file transfer and ignore browser policy. There is no supported setting that keeps
+  remote control and removes file transfer. Use Quick Assist (no file transfer) or RDP with
+  drive/clipboard redirection disabled; `-BlockUltraViewerTransfer` only hardens one direction.
+  See `docs/02-Network-Layer.md`.
 - **Phone camera / photos of the screen**, printing, dictation - no software stops this.
 - **Personal hotspot + personal laptop / phone** - nothing on the company device matters; this
   is a device-policy and HR issue.

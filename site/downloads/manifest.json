@@ -1,22 +1,22 @@
 {
     "name":  "NoUploadLockdown",
     "version":  "1.1.0",
-    "generated":  "2026-12-14 17:28",
+    "generated":  "2026-12-14 17:34",
     "zip":  "NoUploadLockdown.zip",
-    "sizeBytes":  52999,
-    "sha256":  "1098C1A350ED92EC0927C595E5B552CBB8D680307D1E0C969E9A423412A4331C",
+    "sizeBytes":  54560,
+    "sha256":  "20E1EEEE3344765650A86775F58DA0FF52690CBFBAB2D7207DB253E6F91E07AE",
     "files":  [
                   {
                       "path":  "Deploy-NoUpload.ps1",
-                      "size":  20779
+                      "size":  21916
                   },
                   {
                       "path":  "README.md",
-                      "size":  10332
+                      "size":  10744
                   },
                   {
                       "path":  "Verify-NoUpload.ps1",
-                      "size":  7137
+                      "size":  7964
                   },
                   {
                       "path":  "docs/01-GPO-Deployment.md",
@@ -24,7 +24,7 @@
                   },
                   {
                       "path":  "docs/02-Network-Layer.md",
-                      "size":  6364
+                      "size":  8114
                   },
                   {
                       "path":  "docs/03-Exchange-MailRule.md",

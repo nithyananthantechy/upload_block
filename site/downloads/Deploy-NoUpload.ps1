@@ -32,6 +32,13 @@
     Also block web chat / AI tools that accept file uploads (Teams web, Slack web, WhatsApp
     web, ChatGPT, ...). Enable only if those are not approved work tools.
 
+.PARAMETER BlockUltraViewerTransfer
+    Keep UltraViewer remote control working but turn off its file transfer, by writing the
+    host-side permission AllowSendFile=False under HKLM\SOFTWARE\WOW6432Node\UltraViewer.
+    This is machine-wide and journaled like every other value. Test it with a real session in
+    both directions: if your UltraViewer build ignores the value, remove UltraViewer or deny
+    its egress - the setting is not a hard guarantee.
+
 .PARAMETER ExtensionId
     Chromium extension ID for the optional Upload Blocker extension.
 
@@ -57,6 +64,7 @@ param(
     [string[]]$AllowedHosts = @(),
     [string[]]$ExtraBlockedHosts = @(),
     [switch]$BlockChatTools,
+    [switch]$BlockUltraViewerTransfer,
     [string]$ExtensionId,
     [string]$ExtensionUpdateUrl,
     [string]$StateDir = (Join-Path $env:ProgramData 'NoUploadLockdown')
@@ -86,6 +94,7 @@ $OneDrivePolicy  = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive'
 $SystemPolicy    = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'
 $ExplorerPolicy  = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'
 $DisallowRunKey  = Join-Path $ExplorerPolicy 'DisallowRun'
+$UltraViewerKey  = 'HKLM:\SOFTWARE\WOW6432Node\UltraViewer'
 
 $FirefoxInstall      = Join-Path $env:ProgramFiles 'Mozilla Firefox'
 $FirefoxPoliciesFile = Join-Path $FirefoxInstall 'distribution\policies.json'
@@ -442,6 +451,15 @@ $i = 1
 foreach ($app in $DisallowRunApps) {
     Set-ManagedValue -Path $DisallowRunKey -Name ([string]$i) -Value $app -Kind String
     $i++
+}
+
+# UltraViewer: keep remote control, turn off its own file transfer.
+# UltraViewer stores this host-side permission as a REG_SZ under HKLM (machine-wide), so it
+# applies to every user on the PC. It is UltraViewer's only built-in file-transfer switch.
+# Verify it with a real session in both directions before trusting it - if the value is
+# ignored by a build, only removing UltraViewer or denying its egress truly stops transfers.
+if ($BlockUltraViewerTransfer) {
+    Set-ManagedValue -Path $UltraViewerKey -Name 'AllowSendFile' -Value 'False' -Kind String
 }
 
 # ---------------------------------------------------------------------------
