@@ -28,7 +28,6 @@ The script refuses to run on 2.0 and tells you why instead of writing half the p
 | Drag and drop into a page | Optional managed extension (Chromium 111+) | not covered - browser policy does not stop drops | not covered |
 | File paste into a page | Optional extension | not covered | not covered |
 | Cloud sync clients | OneDrive sync off + `DisallowRun` for Dropbox/Drive/Box/MEGA/pCloud/iCloud/WeTransfer | package removal or AppArmor/SELinux - not automated | MDM restriction or app removal - not automated |
-| Remote-support file transfer (UltraViewer, AnyDesk, TeamViewer, RustDesk, Splashtop) | Optional `-BlockRemoteTools`: services disabled + `DisallowRun` (speed bump) | remove the app or block egress - not automated | remove the app or block egress - not automated |
 | USB / external disks / optical | Removable storage denied, `USBSTOR` disabled | `usb-storage` refused, udev deauthorise | configuration profile denies mounting |
 | Cross-device clipboard | `AllowCrossDeviceClipboard=0` | not applicable | Universal Clipboard needs an MDM/Apple ID restriction |
 | AirDrop | not applicable | not applicable | system preference disabled (per-user override possible) |

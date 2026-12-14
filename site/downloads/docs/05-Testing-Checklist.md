@@ -127,11 +127,10 @@ check the firewall/mail rules before rollout.
 | H6 | `Test-NetConnection smtp.gmail.com -Port 587` (Windows) / `nc -vz smtp.gmail.com 587` | Blocked |
 | H7 | Try to edit the policy as the standard user | Windows: access denied; Linux: not in sudoers; macOS: not an admin |
 | H8 | Windows: `net localgroup administrators` | User is not listed |
-| H9 | Windows: start UltraViewer / AnyDesk / TeamViewer and transfer a file | Blocked only when `-BlockRemoteTools` disabled its service, or egress denies its relay. Otherwise record it as a known gap. |
 
-H1, H3/H4, H6 and H9 require the network layer from `02-Network-Layer.md`. If they succeed with
-only the endpoint script installed, that is expected - finish the network layer before claiming
-the machine is locked down. `-BlockRemoteTools` is a speed bump, not a guarantee.
+H1, H3/H4 and H6 require the network layer from `02-Network-Layer.md`. If they succeed with only
+the endpoint script installed, that is expected - finish the network layer before claiming the
+machine is locked down.
 
 ## I. Rollback rehearsal (once, on the pilot)
 

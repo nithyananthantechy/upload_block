@@ -111,14 +111,7 @@ Add to the parameter line:
 | Keep your own webmail / intranet readable | `-AllowedHosts 'mail.contoso.com','portal.contoso.com'` |
 | Block extra sites | `-ExtraBlockedHosts 'files.example.com'` |
 | Also block web chat / AI upload tools | `-BlockChatTools` |
-| Disable remote-support tools (UltraViewer, AnyDesk, TeamViewer, RustDesk, Splashtop) | `-BlockRemoteTools` |
 | Force-install the drag-and-drop blocker | `-ExtensionId <id> -ExtensionUpdateUrl https://intranet.contoso.local/ext/update.xml` |
-
-`-BlockRemoteTools` stops and disables the services, adds the executables to `DisallowRun`, and
-kills running processes. It will **drop the remote session you are using**, so use it from a GPO
-startup script or on a machine you can reach locally. It is a speed bump: a renamed or portable
-copy can still run. The network egress allowlist in `docs/02-Network-Layer.md` is the real fix.
-Do not link that GPO to the IT/support OU.
 
 Example:
 

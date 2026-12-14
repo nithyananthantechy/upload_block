@@ -1,26 +1,26 @@
 {
     "name":  "NoUploadLockdown",
     "version":  "1.1.0",
-    "generated":  "2026-12-14 16:37",
+    "generated":  "2026-12-14 17:28",
     "zip":  "NoUploadLockdown.zip",
-    "sizeBytes":  54821,
-    "sha256":  "D543D5C421615C8B6D8104E3521DDDBC23C5F57CD5C5BD4323DD24A4D4588B05",
+    "sizeBytes":  52999,
+    "sha256":  "1098C1A350ED92EC0927C595E5B552CBB8D680307D1E0C969E9A423412A4331C",
     "files":  [
                   {
                       "path":  "Deploy-NoUpload.ps1",
-                      "size":  22641
+                      "size":  20779
                   },
                   {
                       "path":  "README.md",
-                      "size":  11131
+                      "size":  10332
                   },
                   {
                       "path":  "Verify-NoUpload.ps1",
-                      "size":  8749
+                      "size":  7137
                   },
                   {
                       "path":  "docs/01-GPO-Deployment.md",
-                      "size":  9330
+                      "size":  8790
                   },
                   {
                       "path":  "docs/02-Network-Layer.md",
@@ -36,7 +36,7 @@
                   },
                   {
                       "path":  "docs/05-Testing-Checklist.md",
-                      "size":  7263
+                      "size":  7000
                   },
                   {
                       "path":  "docs/06-Linux-Deployment.md",
@@ -48,7 +48,7 @@
                   },
                   {
                       "path":  "docs/08-Platform-Matrix.md",
-                      "size":  4989
+                      "size":  4723
                   },
                   {
                       "path":  "extension/block-upload.js",

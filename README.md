@@ -27,7 +27,7 @@ send bytes. So the kit is built in layers, and only one of them gives a hard gua
 |---|---|---|
 | Browser policy | File-picker dialogs, cloud & webmail sites | all three scripts |
 | Managed extension (optional) | Drag-and-drop and file-paste uploads in Chromium browsers | `extension/` |
-| App policy | OneDrive sync, Dropbox/Drive/Box/MEGA/iCloud/WeTransfer launch; optional remote-tool disable | Windows script |
+| App policy | OneDrive sync, Dropbox/Drive/Box/MEGA/iCloud/WeTransfer launch | Windows script |
 | Device policy | USB sticks, external disks, burnable media, cross-device clipboard | all three scripts |
 | **Network egress allowlist** | **Everything else - email clients, scripts, any app, any site** | **`docs/02-Network-Layer.md` (required for the "never" guarantee)** |
 | Mail-flow rule (optional) | Attachments to external recipients | `docs/03-Exchange-MailRule.md` |
@@ -68,8 +68,6 @@ Requires 64-bit PowerShell 3.0+ (5.1 recommended on Windows 7 and 8.1).
 Set-Location C:\Temp\NoUploadLockdown
 .\Deploy-NoUpload.ps1 -WhatIf          # preview, no changes, no admin needed
 .\Deploy-NoUpload.ps1                  # elevated
-# optional: also disable UltraViewer / AnyDesk / TeamViewer / RustDesk / Splashtop
-# .\Deploy-NoUpload.ps1 -BlockRemoteTools   (will drop the session you are using now)
 # reboot, log in as a standard user
 .\Verify-NoUpload.ps1
 ```
@@ -144,10 +142,6 @@ The same `site/` folder is deployed to Vercel and GitHub Pages. `vercel.json` se
   (`USBSTOR Start=4`).
 - Cross-device clipboard sync off.
 - `DisallowRun` for Dropbox, Google Drive, Box, MEGA, pCloud, iCloud, WeTransfer.
-- `-BlockRemoteTools` (optional): stops and disables UltraViewer, AnyDesk, TeamViewer,
-  RustDesk and Splashtop, and adds their executables to `DisallowRun`. This cuts any
-  remote session you are using, and a renamed/portable copy can still run - the network
-  egress allowlist remains the real control.
 
 ### Linux
 
@@ -211,10 +205,6 @@ network layer, device policy or HR policy:
   drops. The extension covers Chromium only.
 - **Downloaded uploader tools** - blocked only if execution is restricted (AppLocker/WDAC,
   Linux `noexec`/AppArmor, macOS notarisation policy) and internet egress is allowlisted.
-- **Remote-support tools** (UltraViewer, AnyDesk, TeamViewer, RustDesk, Splashtop) - they have
-  their own file transfer and ignore browser policy. Remove them from employee PCs, or use
-  `-BlockRemoteTools`, or block their egress at the firewall. The switch is a speed bump, not
-  a guarantee.
 - **Phone camera / photos of the screen**, printing, dictation - no software stops this.
 - **Personal hotspot + personal laptop / phone** - nothing on the company device matters; this
   is a device-policy and HR issue.
