@@ -1,18 +1,22 @@
 {
     "name":  "NoUploadLockdown",
     "version":  "1.1.0",
-    "generated":  "2026-12-14 17:34",
+    "generated":  "2026-12-14 17:50",
     "zip":  "NoUploadLockdown.zip",
-    "sizeBytes":  54560,
-    "sha256":  "20E1EEEE3344765650A86775F58DA0FF52690CBFBAB2D7207DB253E6F91E07AE",
+    "sizeBytes":  59168,
+    "sha256":  "DB1599BE1A10737D709D06E841F01988542B05F0E7B89A102CC977389D547868",
     "files":  [
                   {
                       "path":  "Deploy-NoUpload.ps1",
                       "size":  21916
                   },
                   {
+                      "path":  "Install-BrowserWin7.ps1",
+                      "size":  12520
+                  },
+                  {
                       "path":  "README.md",
-                      "size":  10744
+                      "size":  11963
                   },
                   {
                       "path":  "Verify-NoUpload.ps1",

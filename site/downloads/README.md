@@ -43,6 +43,7 @@ admin/root rights. That combination is what makes "it never happens" realistic.
 ```
 Deploy-NoUpload.ps1        Windows: apply (or -Rollback) the endpoint lockdown
 Verify-NoUpload.ps1        Windows: read-only PASS/FAIL report
+Install-BrowserWin7.ps1    Windows 7: install/check the last supported Chrome or Firefox 115 ESR
 linux/block-uploads.sh     Linux: apply, --status, --rollback, --dry-run
 macos/block-uploads.sh     macOS: apply, --status, --rollback, --dry-run
 macos/UploadBlock.mobileconfig   External-media restriction profile
@@ -95,6 +96,28 @@ storage. On macOS 11+ the manual install needs a one-time approval in System Set
 > If the company webmail or intranet must stay reachable, pass it as an exception:
 > Windows `-AllowedHosts 'mail.contoso.com'`, Linux/macOS `--allow mail.contoso.com`.
 > Uploads stay blocked in the browser; the site just remains readable.
+
+### Windows 7: the browser problem first
+
+Windows 7 support ended with **Chrome 109** (Jan 2023), and Google no longer hosts old builds -
+today's Chrome download refuses to install with *"requires Windows 10 or later"*. `Install-BrowserWin7.ps1`
+handles that, and runs on a stock Windows 7 PowerShell 2.0:
+
+```powershell
+# what is installed, and can it still run here?
+.\Install-BrowserWin7.ps1 -Check
+
+# install a Chrome 109 MSI/EXE from your own archive or the server share (offline)
+.\Install-BrowserWin7.ps1 -Browser chrome -Source \\PSSUPPORT\NoUploadDeploy\Chrome109\googlechromestandaloneenterprise64.msi
+
+# no Chrome 109 anywhere? the only browser Mozilla still publishes for Windows 7
+.\Install-BrowserWin7.ps1 -Browser firefox -Download
+```
+
+The script reads the version out of the installer and **refuses anything newer than 109** instead of
+letting setup fail halfway. Firefox 115 ESR does not support `AllowFileSelectionDialogs` (that
+policy arrived in Firefox 124), so on Windows 7 the file-picker block needs **Chrome 109** - keep a
+copy of that MSI in your own archive before the old downloads disappear.
 
 ---
 
