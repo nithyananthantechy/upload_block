@@ -32,6 +32,13 @@
     Also block web chat / AI tools that accept file uploads (Teams web, Slack web, WhatsApp
     web, ChatGPT, ...). Enable only if those are not approved work tools.
 
+.PARAMETER BlockRemoteTools
+    Also stop and disable UltraViewer, AnyDesk, TeamViewer, RustDesk and Splashtop, and add
+    their executables to DisallowRun. This is a speed bump, not a guarantee: a renamed or
+    portable copy can still run. Do not enable it while you are supporting the PC through
+    one of those tools - the session will drop. The real control is the network egress
+    allowlist in docs/02-Network-Layer.md.
+
 .PARAMETER ExtensionId
     Chromium extension ID for the optional Upload Blocker extension.
 
@@ -57,6 +64,7 @@ param(
     [string[]]$AllowedHosts = @(),
     [string[]]$ExtraBlockedHosts = @(),
     [switch]$BlockChatTools,
+    [switch]$BlockRemoteTools,
     [string]$ExtensionId,
     [string]$ExtensionUpdateUrl,
     [string]$StateDir = (Join-Path $env:ProgramData 'NoUploadLockdown')
@@ -128,6 +136,14 @@ $DisallowRunApps = @(
     'Dropbox.exe','GoogleDriveFS.exe','GoogleDrive.exe','Box.exe','BoxSync.exe',
     'MEGAsync.exe','pCloud.exe','pCloudDrive.exe','iCloud.exe','iCloudServices.exe','WeTransfer.exe'
 )
+
+if ($BlockRemoteTools) {
+    $DisallowRunApps += @(
+        'UltraViewer.exe','UltraViewer_Service.exe','UltraViewer_Desktop.exe',
+        'AnyDesk.exe','TeamViewer.exe','TeamViewer_Service.exe','tv_w32.exe','tv_x64.exe',
+        'RustDesk.exe','Splashtop.exe','SRService.exe','strwinclt.exe'
+    )
+}
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -361,7 +377,7 @@ function Invoke-Rollback {
 
     $archive = Join-Path $StateDir ('journal.rolledback-{0}.json' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
     Move-Item -LiteralPath $JournalFile -Destination $archive -Force
-    Write-Log 'Rollback complete. Reboot to re-enable the USB mass-storage driver.' 'WARN'
+    Write-Log 'Rollback complete. Reboot to re-enable the USB mass-storage driver and any disabled remote-tool services.' 'WARN'
 }
 
 # ---------------------------------------------------------------------------
@@ -442,6 +458,36 @@ $i = 1
 foreach ($app in $DisallowRunApps) {
     Set-ManagedValue -Path $DisallowRunKey -Name ([string]$i) -Value $app -Kind String
     $i++
+}
+
+# Optional: stop and disable remote-support tools. This is a speed bump: a renamed or
+# portable copy can still run, and a network egress allowlist is the only hard control.
+if ($BlockRemoteTools) {
+    $remoteServicePatterns = @('UltraViewer*','AnyDesk','TeamViewer*','RustDesk','Splashtop*','SRService')
+    $seenServices = @{}
+    foreach ($pattern in $remoteServicePatterns) {
+        foreach ($svc in @(Get-Service -Name $pattern -ErrorAction SilentlyContinue)) {
+            if ($seenServices.ContainsKey($svc.Name)) { continue }
+            $seenServices[$svc.Name] = $true
+            $svcKey = ('HKLM:\SYSTEM\CurrentControlSet\Services\{0}' -f $svc.Name)
+            Set-ManagedValue -Path $svcKey -Name 'Start' -Value 4 -Kind DWord
+            if (-not $WhatIfPreference) {
+                try {
+                    Stop-Service -Name $svc.Name -Force -ErrorAction Stop
+                    Write-Log ('Remote tool disabled: {0} ({1})' -f $svc.Name, $svc.DisplayName)
+                } catch {
+                    Write-Log ('Could not stop remote tool service {0}: {1}' -f $svc.Name, $_.Exception.Message) 'WARN'
+                }
+            }
+        }
+    }
+
+    if (-not $WhatIfPreference) {
+        foreach ($procName in @('UltraViewer','UltraViewer_Desktop','AnyDesk','TeamViewer','TeamViewer_Service','RustDesk','Splashtop','SRService')) {
+            Get-Process -Name $procName -ErrorAction SilentlyContinue |
+                Stop-Process -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 # ---------------------------------------------------------------------------

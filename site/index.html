@@ -830,6 +830,9 @@
           <p>Every change is recorded. <code>-Rollback</code> / <code>--rollback</code> restores the exact prior state, including drivers and profiles.</p>
         </article>
       </div>
+      <div class="note" style="margin-top:14px">
+        <strong>Optional remote-tool block (Windows).</strong> <code>-BlockRemoteTools</code> stops and disables UltraViewer, AnyDesk, TeamViewer, RustDesk and Splashtop, and adds their executables to <code>DisallowRun</code>. It will drop any remote session you are using, and a renamed copy can still run - remove the apps or use the network egress allowlist for the real guarantee.
+      </div>
     </div>
   </section>
 
