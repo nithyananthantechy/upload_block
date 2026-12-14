@@ -179,6 +179,7 @@ journals whatever it removes. Original pre-deployment values are still restored 
 | Symptom | Check |
 |---|---|
 | Policies missing after reboot | `gpresult /h %TEMP%\gpo.html` — is the GPO applied to the **computer**? |
+| Windows 7: `expression after '&'` or `MissingEqualsInNamedArgument` | That PC still has PowerShell 2.0. Install WMF 5.1 (or 3.0+), reboot, confirm `$PSVersionTable.PSVersion` is 3.0+ before running the kit. |
 | Edge/Chrome still shows a file picker | Open `edge://policy` / `chrome://policy`, look for `AllowFileSelectionDialogs` = 0; confirm 64-bit PowerShell was used |
 | Startup script fails | Read `C:\ProgramData\NoUploadLockdown\deploy-*.log`; run the script manually as admin to see the error |
 | USB stick still works | Reboot after deployment; check `USBSTOR\Start` = 4 and `RemovableStorageDevices\Deny_All` = 1 |

@@ -1,3 +1,4 @@
+#Requires -Version 3.0
 <#
 .SYNOPSIS
     Read-only check that the NoUpload lockdown policies are actually applied on this PC.

@@ -1,3 +1,4 @@
+#Requires -Version 3.0
 <#
 .SYNOPSIS
     Blocks file uploads from a Windows domain PC: browser file pickers, drag-and-drop,
