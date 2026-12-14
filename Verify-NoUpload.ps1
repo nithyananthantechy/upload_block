@@ -129,6 +129,31 @@ Test-Dword -Path $OneDrivePolicy  -Name 'DisableFileSyncNGSC' -Expected 1 -Label
 Test-Dword -Path $SystemPolicy    -Name 'AllowCrossDeviceClipboard' -Expected 0 -Label 'Cross-device clipboard sync disabled'
 Test-Dword -Path $ExplorerPolicy  -Name 'DisallowRun' -Expected 1 -Label 'Explorer DisallowRun enabled'
 
+# Remote-support tools: they have their own file transfer and ignore browser policy.
+$DisallowRunKey = Join-Path $ExplorerPolicy 'DisallowRun'
+$remotePatterns = @('UltraViewer.exe','AnyDesk.exe','TeamViewer.exe','RustDesk.exe','Splashtop.exe')
+$remoteBlocked = @()
+if (Test-Path -LiteralPath $DisallowRunKey) {
+    $remoteBlocked = @(Get-Item -LiteralPath $DisallowRunKey | Select-Object -ExpandProperty Property |
+        ForEach-Object { (Get-Item -LiteralPath $DisallowRunKey).GetValue($_) } |
+        Where-Object { $remotePatterns -contains $_ })
+}
+if ($remoteBlocked.Count -gt 0) {
+    Write-Result 'PASS' ('Remote-support tools blocked in DisallowRun ({0})' -f $remoteBlocked.Count) ($remoteBlocked -join ', ')
+}
+
+$remoteRunning = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+    @('UltraViewer','UltraViewer_Desktop','AnyDesk','TeamViewer','RustDesk','Splashtop','SRService') -contains $_.ProcessName
+} | Select-Object -ExpandProperty ProcessName -Unique)
+$remoteServices = @(Get-Service -ErrorAction SilentlyContinue | Where-Object {
+    $_.Name -match '^(UltraViewer|AnyDesk|TeamViewer|RustDesk|Splashtop|SRService)' -and $_.Status -ne 'Stopped'
+} | Select-Object -ExpandProperty Name)
+if ($remoteRunning.Count -gt 0 -or $remoteServices.Count -gt 0) {
+    Write-Result 'WARN' 'Remote-support tool is active on this PC' (('processes: {0}; services: {1}. It can transfer files outside browser policy. Remove it, use -BlockRemoteTools, or deny its egress.' -f ($remoteRunning -join ', '), ($remoteServices -join ', ')))
+} else {
+    Write-Result 'PASS' 'No remote-support tool running'
+}
+
 # Journal / deployment state
 if (Test-Path -LiteralPath (Join-Path $StateDir 'journal.json')) {
     Write-Result 'PASS' 'Rollback journal present' (Join-Path $StateDir 'journal.json')
