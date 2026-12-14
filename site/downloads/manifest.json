@@ -1,10 +1,10 @@
 {
     "name":  "NoUploadLockdown",
     "version":  "1.1.0",
-    "generated":  "2026-12-12 18:15",
+    "generated":  "2026-12-14 13:12",
     "zip":  "NoUploadLockdown.zip",
-    "sizeBytes":  51865,
-    "sha256":  "DBC81FAA8EB7D2AAD1A695BD94FA9CD5C049799C9DBA92A62910FABCDE4830F0",
+    "sizeBytes":  52836,
+    "sha256":  "BF0189939876D3CB4ACC91BF5C1A4B20FAB17521AB82C3EFBEC83EF244668332",
     "files":  [
                   {
                       "path":  "Deploy-NoUpload.ps1",
@@ -20,7 +20,7 @@
                   },
                   {
                       "path":  "docs/01-GPO-Deployment.md",
-                      "size":  5825
+                      "size":  8579
                   },
                   {
                       "path":  "docs/02-Network-Layer.md",

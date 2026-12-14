@@ -5,12 +5,34 @@ cannot undo it.
 
 ## Prerequisites
 
-- Windows 10/11 Pro/Enterprise or Server 2016+ clients.
+- Windows 7 SP1 (with Windows Management Framework 5.1) through Windows 11, or Windows Server
+  2016+. The script needs 64-bit PowerShell 3.0 or newer.
 - A domain admin (or delegated GPO + SYSVOL write) account.
-- PowerShell 5.1 on the clients (default).
-- Pilot group with 2–3 users.
+- SMB (TCP 445) from the clients to a domain controller. This is normally already open; the
+  upload block does not touch it.
+- Pilot group with 2-3 users.
 
-## Step 1 — Put the kit on SYSVOL
+## No internet download needed
+
+Once the policy is live, employees cannot reach webmail or cloud sites - and they must not need
+to. The kit is distributed over SMB (SYSVOL or a normal share), which the browser blocklist does
+not affect.
+
+Do not ask employees to download the zip from the website after the policy is applied. Publish
+the kit once from the server and let the startup script read it. Order of operations:
+
+1. Publish the kit (Step 1).
+2. Create and test the GPO on the pilot (Steps 2-4).
+3. Widen the scope (Step 5).
+
+## Step 1 - Put the kit on SYSVOL
+
+Extract the zip on the server first. Example, with the zip at `D:\wallpaper`:
+
+```powershell
+New-Item -ItemType Directory -Path C:\Deploy\NoUploadLockdown -Force
+Expand-Archive D:\wallpaper\NoUploadLockdown.zip -DestinationPath C:\Deploy\NoUploadLockdown -Force
+```
 
 Copy the whole `no-upload-lockdown` folder to:
 
@@ -20,8 +42,42 @@ Copy the whole `no-upload-lockdown` folder to:
 
 Example: `\\contoso.local\SYSVOL\contoso.local\scripts\NoUploadLockdown\`
 
+```powershell
+$sysvol = "\\$env:USERDNSDOMAIN\SYSVOL\$env:USERDNSDOMAIN\scripts\NoUploadLockdown"
+New-Item -ItemType Directory -Path $sysvol -Force
+Copy-Item C:\Deploy\NoUploadLockdown\* $sysvol -Recurse -Force
+```
+
 Keep the folder together: the deploy script is standalone, but the extension folder and docs are
-useful for later changes. SYSVOL replicates to every DC.
+useful for later changes. SYSVOL replicates to every DC and is readable by every domain computer
+by default, so a startup script running as `SYSTEM` can execute it without credentials.
+
+### Option B - a normal share (for PDQ, SCCM or PsExec)
+
+SYSVOL is the simplest path for GPO. If you push the kit with another tool, create a dedicated
+share and grant read access to **Domain Computers** (the computer account, not the user):
+
+```powershell
+New-Item -ItemType Directory -Path C:\Deploy\NoUploadLockdown -Force
+Expand-Archive D:\wallpaper\NoUploadLockdown.zip -DestinationPath C:\Deploy\NoUploadLockdown -Force
+New-SmbShare -Name NoUploadDeploy -Path C:\Deploy `
+    -ReadAccess 'Domain Computers' -FullAccess 'Domain Admins'
+```
+
+Do **not** publish it through an administrative share such as `\\PSSUPPORT\D$`. A startup
+script running as `SYSTEM` cannot use admin shares, and normal users should not have that access.
+
+Manual install from the share (elevated, one machine at a time):
+
+```cmd
+net use Z: \\PSSUPPORT\NoUploadDeploy /persistent:no
+xcopy /E /I /Y Z:\NoUploadLockdown C:\NoUploadLockdown
+powershell.exe -ExecutionPolicy Bypass -NoProfile -File C:\NoUploadLockdown\Deploy-NoUpload.ps1
+```
+
+Run this from an administrator account **before** the upload block is applied to that machine.
+After deployment the USB ports and browser downloads are closed by design; SMB still works.
+
 
 ## Step 2 — Create the GPO
 
@@ -30,15 +86,16 @@ useful for later changes. SYSVOL replicates to every DC.
 3. Right-click the GPO → **Edit**.
 4. Navigate to:
    `Computer Configuration → Policies → Windows Settings → Scripts (Startup/Shutdown) → Startup`
-5. **Add…**:
+5. Open the **PowerShell Scripts** tab (preferred in current GPMC):
    - Script Name: `\\contoso.local\SYSVOL\contoso.local\scripts\NoUploadLockdown\Deploy-NoUpload.ps1`
-   - Script Parameters: leave empty (or see Step 3)
-6. On the same dialog set **PowerShell Scripts** if your template offers it, otherwise use the
-   classic Scripts tab and enter `powershell.exe` as the script with these parameters:
-
-```
--ExecutionPolicy Bypass -NoProfile -WindowStyle Hidden -File "\\contoso.local\SYSVOL\contoso.local\scripts\NoUploadLockdown\Deploy-NoUpload.ps1"
-```
+   - Script Parameters: leave empty, or add options from Step 3 (for example
+     `-AllowedHosts "mail.contoso.com"`)
+   - Do **not** put `-ExecutionPolicy` here. That tab already runs the script through PowerShell;
+     these fields are passed to the script as parameters.
+6. If your GPMC has no PowerShell Scripts tab, use the classic **Scripts** tab:
+   - Script Name: `powershell.exe`
+   - Script Parameters:
+     `-ExecutionPolicy Bypass -NoProfile -WindowStyle Hidden -File "\\contoso.local\SYSVOL\contoso.local\scripts\NoUploadLockdown\Deploy-NoUpload.ps1"`
 
 > Use the **System32** PowerShell. A 32-bit PowerShell would write the policies into
 > `WOW6432Node`, where Edge and Chrome never see them. The script refuses to run in 32-bit.

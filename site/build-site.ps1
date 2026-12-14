@@ -81,7 +81,7 @@ $skipRoots = @(
     (Join-Path $KitRoot '.github')
 ) | ForEach-Object { $_.TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar }
 
-$skipNames = @('*.pem', '*.pfx', '*.log', 'journal*.json', 'firefox-policies.backup.json', 'firefox.marker.json', '.gitignore', 'vercel.json')
+$skipNames = @('*.pem', '*.pfx', '*.log', 'journal*.json', 'firefox-policies.backup.json', 'firefox.marker.json', '.gitignore', '.gitattributes', 'vercel.json')
 
 $files = @(Get-ChildItem -LiteralPath $KitRoot -Recurse -File -Force | Where-Object {
     $candidate = $_
